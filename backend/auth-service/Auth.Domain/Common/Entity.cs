@@ -1,4 +1,4 @@
-﻿namespace Auth.Domain.Entities;
+﻿namespace Auth.Domain.Common;
 
 public abstract class Entity
 {

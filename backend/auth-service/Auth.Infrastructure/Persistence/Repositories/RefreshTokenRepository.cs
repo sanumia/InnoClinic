@@ -4,28 +4,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Auth.Infrastructure.Persistence.Repositories;
 
-public class RefreshTokenRepository : IRefreshTokenRepository
+public class RefreshTokenRepository : BaseRepository<RefreshToken>, IRefreshTokenRepository
 {
-    private readonly AuthDbContext _context;
-    public RefreshTokenRepository(AuthDbContext context)
-    {
-        _context = context;
-    }
+    public RefreshTokenRepository(AuthDbContext context) : base(context) { }
 
     public async Task<RefreshToken?> GetByTokenAsync(string token, CancellationToken ct = default)
     {
-        return await _context.RefreshTokens.Include(t => t.User).FirstOrDefaultAsync(rf => rf.Token == token, ct);
+        return await _dbSet
+            .Include(t => t.User)
+                .ThenInclude(u => u.Role)
+                    .ThenInclude(r => r.Permissions)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(t => t.Token == token, ct);
     }
 
-    public async Task AddAsync(RefreshToken refreshToken, CancellationToken ct = default)
+    public async Task RevokeAllForUserAsync(Guid userId, CancellationToken ct = default)
     {
-        await _context.AddAsync(refreshToken, ct);
-        await _context.SaveChangesAsync(ct);
-    }
+        var now = DateTime.UtcNow;
 
-    public async Task UpdateAsync(RefreshToken refreshToken, CancellationToken ct = default)
-    {
-        _context.RefreshTokens.Update(refreshToken);
-        await _context.SaveChangesAsync(ct);
+        await _dbSet
+            .Where(t => t.UserId == userId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
     }
 }

@@ -1,4 +1,5 @@
-﻿using Auth.Domain.Entities;
+﻿using Auth.Domain.Common;
+using Auth.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Auth.Infrastructure.Persistence;
@@ -9,6 +10,10 @@ public class AuthDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<Role> Roles => Set<Role>();
+
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

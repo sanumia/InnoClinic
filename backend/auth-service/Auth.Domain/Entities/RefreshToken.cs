@@ -1,4 +1,6 @@
-﻿namespace Auth.Domain.Entities;
+﻿using Auth.Domain.Common;
+
+namespace Auth.Domain.Entities;
 
 public class RefreshToken : Entity
 {

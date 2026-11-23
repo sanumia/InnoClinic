@@ -4,53 +4,39 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Auth.Infrastructure.Persistence.Repositories;
 
-public class UserRepository : IUserRepository
+public class UserRepository : BaseRepository<User>, IUserRepository
 {
-    private readonly AuthDbContext _context;
-    public UserRepository(AuthDbContext context)
-    {
-        _context = context; 
-    }
+    public UserRepository(AuthDbContext context) : base(context) { }
 
-    public async Task<IEnumerable<User>> GetAllAsync(CancellationToken ct = default)
+    public override async Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
-        return await _context.Users
-            .AsNoTracking()
-            .ToListAsync(ct);
-    }
-
-    public async Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default)
-    {
-        return await _context.Users
-            .Include(u => u.RefreshTokens)
+        return await _dbSet
+            .Include(u => u.Role)
+                .ThenInclude(r => r.Permissions)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(u => u.Id == id, ct);
     }
 
-    public async Task<User> AddAsync(User user, CancellationToken ct = default)
+    public override async Task<IEnumerable<User>> GetAllAsync(CancellationToken ct = default)
     {
-        await _context.Users.AddAsync(user, ct);
-        await _context.SaveChangesAsync(ct);
-
-        return user;
+        return await _dbSet
+            .AsNoTracking()
+            .Include(u => u.Role)
+                .ThenInclude(r => r.Permissions)
+            .ToListAsync(ct);
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken ct = default)
+    public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
-
-        if(user is null)
-        {
-            throw new KeyNotFoundException($"User with Id '{id}' was not found");
-        }
-        _context.Users.Remove(user);
-        await _context.SaveChangesAsync(ct);
+        return await _dbSet
+            .Include(u => u.Role)
+                .ThenInclude(r => r.Permissions)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(u => u.Email == email, ct);
     }
 
-    public async Task<User> UpdateAsync(User user, CancellationToken ct = default)
+    public async Task<bool> ExistsByEmailAsync(string email, CancellationToken ct = default)
     {
-        _context.Users.Update(user);
-        await _context.SaveChangesAsync(ct);
-
-        return user;
+        return await _dbSet.AsNoTracking().AnyAsync(u => u.Email == email, ct);
     }
 }

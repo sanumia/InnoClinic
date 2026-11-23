@@ -2,9 +2,8 @@
 
 namespace Auth.Domain.Interfaces;
 
-public interface IRefreshTokenRepository
+public interface IRefreshTokenRepository : IBaseRepository<RefreshToken>
 {
     Task<RefreshToken?> GetByTokenAsync(string token, CancellationToken ct = default);
-    Task AddAsync(RefreshToken refreshToken, CancellationToken ct = default);
-    Task UpdateAsync(RefreshToken refreshToken, CancellationToken ct = default);
+    Task RevokeAllForUserAsync(Guid userId, CancellationToken ct = default);
 }
