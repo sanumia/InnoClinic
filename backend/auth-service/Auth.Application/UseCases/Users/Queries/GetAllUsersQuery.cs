@@ -1,0 +1,10 @@
+﻿using Auth.Application.DTOs;
+using Auth.Domain.Common;
+using MediatR;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Auth.Application.UseCases.Users.Queries;
+
+public record GetAllUsersQuery : IRequest<Result<IReadOnlyList<UserResponse>>>;

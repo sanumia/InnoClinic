@@ -15,6 +15,19 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(256)
             .IsRequired();
 
+        builder.HasIndex(u => u.Email)
+            .IsUnique();
+
+        builder.Property(u => u.EmailConfirmed)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.Property(u => u.EmailConfirmationTokenHash)
+            .HasMaxLength(64);
+
+        builder.Property(u => u.PasswordResetTokenHash)
+            .HasMaxLength(64);
+
         builder.Property(u => u.Name)
             .HasMaxLength(100)
             .IsRequired();
@@ -26,10 +39,5 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .WithMany(r => r.Users)
             .HasForeignKey(u => u.RoleId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(u => u.RefreshTokens)
-            .WithOne()
-            .HasForeignKey(rt => rt.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
     }
 }

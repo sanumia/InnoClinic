@@ -2,4 +2,10 @@
 
 namespace Auth.Application.DTOs;
 
-public record UserResponse(Guid id, string Name, string Email, string Role, IReadOnlyList<string> Permissions);
+public record UserResponse(
+    Guid Id,
+    string Name,
+    string Email,
+    bool EmailConfirmed,
+    string Role,
+    IReadOnlyList<string> Permissions);

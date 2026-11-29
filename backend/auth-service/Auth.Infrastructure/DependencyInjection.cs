@@ -24,9 +24,35 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
 
+        services.Configure<Auth.Application.Email.EmailLinkOptions>(options =>
+        {
+            var publicUrl = configuration["App:PublicUrl"];
+            if (!string.IsNullOrWhiteSpace(publicUrl))
+                options.PublicUrl = publicUrl;
+        });
+
+        services.Configure<Auth.Application.Email.EmailOptions>(options =>
+        {
+            var section = configuration.GetSection(Auth.Application.Email.EmailOptions.SectionName);
+            if (!string.IsNullOrWhiteSpace(section["Host"]))
+                options.Host = section["Host"]!;
+            if (int.TryParse(section["Port"], out var port) && port > 0)
+                options.Port = port;
+            if (!string.IsNullOrWhiteSpace(section["User"]))
+                options.User = section["User"];
+            options.Password = section["Password"] ?? options.Password;
+            if (!string.IsNullOrWhiteSpace(section["FromAddress"]))
+                options.FromAddress = section["FromAddress"]!;
+            if (!string.IsNullOrWhiteSpace(section["FromName"]))
+                options.FromName = section["FromName"]!;
+            if (!string.IsNullOrWhiteSpace(section["Security"]))
+                options.Security = section["Security"]!;
+            if (int.TryParse(section["TimeoutMs"], out var timeout) && timeout > 0)
+                options.TimeoutMs = timeout;
+        });
+
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
-
         services.AddSingleton<IEmailService, EmailService>();
 
         return services;

@@ -28,6 +28,12 @@ public class PermissionRepository : BaseRepository<Permission>, IPermissionRepos
             .ToListAsync(ct);
     }
 
+    public Task<bool> ExistsByNameAsync(string name, CancellationToken ct = default) =>
+        _dbSet.AnyAsync(p => p.Name == name, ct);
+
+    public Task<bool> IsAssignedAsync(Guid permissionId, CancellationToken ct = default) =>
+        _context.Roles.AnyAsync(r => r.Permissions.Any(p => p.Id == permissionId), ct);
+
     public async Task AddRangeAsync(IEnumerable<Permission> permissions, CancellationToken ct = default)
     {
         await _dbSet.AddRangeAsync(permissions, ct);
