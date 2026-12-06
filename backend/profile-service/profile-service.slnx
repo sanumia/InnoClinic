@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="profile-service/Profiles.Api.csproj" />
+  <Project Path="Profiles.Application/Profiles.Application.csproj" />
+  <Project Path="Profiles.Domain/Profiles.Domain.csproj" />
+  <Project Path="Profiles.Infrastructure/Profiles.Infrastructure.csproj" />
+</Solution>
