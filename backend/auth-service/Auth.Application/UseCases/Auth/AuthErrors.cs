@@ -27,4 +27,16 @@ public static class AuthErrors
 
     public static readonly Error PasswordUnchanged =
         new("Auth.PasswordUnchanged", "New password must be different from the current password.");
+    public static readonly Error EmailNotConfirmed = 
+        new("Auth.EmailNotConfirmed", "Please confirm your email address before signing in.");
+    public static readonly Error InvalidStaffDomain =
+        new("Auth.InvalidStaffDomain", "Email domain is not allowed for staff.");
+
+    public static readonly Error InvalidStaffRole =
+        new("Auth.InvalidStaffRole", "Only staff roles (Doctor, Receptionist) can be whitelisted.");
+
+    public static readonly Error StaffEmailNotPreApproved =
+        new("Auth.StaffEmailNotPreApproved", "This corporate email is not pre-approved by administrator.");
+    public static readonly Error RoleNotFound =
+        new("Auth.RoleNotFound", "Specified role was not found.");
 }

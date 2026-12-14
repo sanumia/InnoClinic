@@ -32,6 +32,17 @@ public static class DbSeeder
         }
 
         await EnsureRoleAsync(context, SystemRoles.Patient, []);
+
+        var doctorPermissions = existing
+            .Where(p => p.Name.StartsWith("appointments.") || p.Name.StartsWith("prescriptions.")) 
+            .ToList();
+
+        var receptionistPermissions = existing
+            .Where(p => p.Name.StartsWith("appointments.") || p.Name.StartsWith("patients."))
+            .ToList();
+
+        await EnsureRoleAsync(context, SystemRoles.Doctor, doctorPermissions);
+        await EnsureRoleAsync(context, SystemRoles.Receptionist, receptionistPermissions);
         var adminRole = await EnsureRoleAsync(context, SystemRoles.Admin, existing);
 
         await EnsureAdminUserAsync(context, hasher, configuration, adminRole);

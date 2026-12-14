@@ -38,6 +38,10 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, Result<AuthResp
         if (user is null || !_hasher.Verify(command.Password, user.PasswordHash))
             return Result<AuthResponse>.Failure(AuthErrors.InvalidCredentials);
 
+        // Запрещаем вход, пока почта не подтверждена
+        if (!user.EmailConfirmed)
+            return Result<AuthResponse>.Failure(AuthErrors.EmailNotConfirmed);
+
         var accessToken = _jwt.GenerateAccessToken(user);
         var refreshToken = _jwt.GenerateRefreshToken(user.Id);
         await _refreshTokens.AddAsync(refreshToken, ct);

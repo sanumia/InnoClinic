@@ -12,8 +12,7 @@ public class AuthDbContext : DbContext
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<Role> Roles => Set<Role>();
-
-
+    public DbSet<StaffWhitelistEntry> StaffWhitelist => Set<StaffWhitelistEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

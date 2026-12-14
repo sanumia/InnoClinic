@@ -1,49 +1,62 @@
 ﻿using Auth.Application.DTOs;
 using Auth.Application.Email;
 using Auth.Application.Security.Interfaces;
+using Auth.Application.UseCases.Auth;
+using Auth.Application.UseCases.Auth.Commands.Register;
 using Auth.Domain.Common;
 using Auth.Domain.Entities;
 using Auth.Domain.Interfaces;
 using Auth.Domain.Repositories;
 using MediatR;
+using Microsoft.Extensions.Options;
 
-namespace Auth.Application.UseCases.Auth.Commands.Register;
-
-public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<AuthResponse>>
+public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Guid>>
 {
     private readonly IUserRepository _users;
     private readonly IRoleRepository _roles;
-    private readonly IRefreshTokenRepository _refreshTokens;
+    private readonly IStaffWhitelistRepository _whitelist;
     private readonly IPasswordHasher _hasher;
-    private readonly IJwtTokenGenerator _jwt;
     private readonly UserAccountEmailFlow _emails;
+    private readonly StaffRegistrationOptions _staffOptions;
 
     public RegisterCommandHandler(
         IUserRepository users,
         IRoleRepository roles,
-        IRefreshTokenRepository refreshTokens,
+        IStaffWhitelistRepository whitelist,
         IPasswordHasher hasher,
-        IJwtTokenGenerator jwt,
-        UserAccountEmailFlow emails)
+        UserAccountEmailFlow emails,
+        IOptions<StaffRegistrationOptions> staffOptions)
     {
         _users = users;
         _roles = roles;
-        _refreshTokens = refreshTokens;
+        _whitelist = whitelist;
         _hasher = hasher;
-        _jwt = jwt;
         _emails = emails;
+        _staffOptions = staffOptions.Value;
     }
 
-    public async Task<Result<AuthResponse>> Handle(RegisterCommand command, CancellationToken ct)
+    public async Task<Result<Guid>> Handle(RegisterCommand command, CancellationToken ct)
     {
         var email = command.Email.Trim().ToLowerInvariant();
 
         if (await _users.ExistsByEmailAsync(email, ct))
-            return Result<AuthResponse>.Failure(AuthErrors.EmailAlreadyExists);
+            return Result<Guid>.Failure(AuthErrors.EmailAlreadyExists);
 
+        var domain = email.Split('@').LastOrDefault();
+        var isStaffDomain = !string.IsNullOrEmpty(domain) &&
+            _staffOptions.AllowedDomains.Contains(domain, StringComparer.OrdinalIgnoreCase);
+
+        if (isStaffDomain)
+        {
+            var whitelisted = await _whitelist.GetByEmailAsync(email, ct);
+            if (whitelisted is null)
+                return Result<Guid>.Failure(AuthErrors.StaffEmailNotPreApproved);
+        }
+
+        // Пока почта не подтверждена, всем ставим базовую роль Patient
         var role = await _roles.GetByNameAsync(SystemRoles.Patient, ct);
         if (role is null)
-            return Result<AuthResponse>.Failure(AuthErrors.DefaultRoleNotFound);
+            return Result<Guid>.Failure(AuthErrors.DefaultRoleNotFound);
 
         var user = new User
         {
@@ -51,22 +64,15 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Au
             Name = command.Name.Trim(),
             Email = email,
             PasswordHash = _hasher.Hash(command.Password),
+            EmailConfirmed = false,
             RoleId = role.Id,
             Role = role
         };
 
         var confirmationToken = _emails.AssignConfirmationToken(user);
         await _users.AddAsync(user, ct);
-
-        var accessToken = _jwt.GenerateAccessToken(user);
-        var refreshToken = _jwt.GenerateRefreshToken(user.Id);
-        await _refreshTokens.AddAsync(refreshToken, ct);
         await _emails.SendRegistrationConfirmationAsync(user, confirmationToken, ct);
 
-        return Result<AuthResponse>.Success(new AuthResponse(
-            accessToken.Token,
-            refreshToken.Token,
-            user.Id,
-            accessToken.ExpiresAt));
+        return Result<Guid>.Success(user.Id);
     }
 }
