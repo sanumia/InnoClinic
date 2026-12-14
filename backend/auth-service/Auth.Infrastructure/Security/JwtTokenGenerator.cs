@@ -71,7 +71,7 @@ internal class JwtTokenGenerator : IJwtTokenGenerator
         var days = int.TryParse(_config["Jwt:RefreshTokenDays"], out var configured) && configured > 0
             ? configured
             : 7;
-
+       
         return new RefreshToken
         {
             Id = Guid.NewGuid(),

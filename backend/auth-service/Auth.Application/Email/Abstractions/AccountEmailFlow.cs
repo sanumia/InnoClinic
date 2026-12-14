@@ -1,3 +1,4 @@
+using Auth.Application.DTOs;
 using Auth.Application.Security.Interfaces;
 using Auth.Domain.Common;
 using Microsoft.Extensions.Logging;
@@ -27,7 +28,7 @@ public abstract class AccountEmailFlow
         return result;
     }
 
-    public abstract Task<Result> ConfirmEmailAsync(string email, string token, CancellationToken ct);
+    public abstract Task<Result<AuthResponse>> ConfirmEmailAsync(string email, string token, CancellationToken ct);
 
     public abstract Task<Result> ResendConfirmationEmailAsync(string email, CancellationToken ct);
 

@@ -6,7 +6,7 @@ namespace Auth.Infrastructure.Persistence.Repositories;
 
 public class RefreshTokenRepository : BaseRepository<RefreshToken>, IRefreshTokenRepository
 {
-    public RefreshTokenRepository(AuthDbContext context) : base(context) { }
+    public RefreshTokenRepository(AuthDbContext context) : base(context) {}
 
     public async Task<RefreshToken?> GetByTokenAsync(string token, CancellationToken ct = default)
     {

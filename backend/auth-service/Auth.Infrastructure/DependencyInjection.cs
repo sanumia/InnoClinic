@@ -23,6 +23,21 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IPermissionRepository, PermissionRepository>();
+        services.AddScoped<IStaffWhitelistRepository, StaffWhitelistRepository>();
+
+        services.Configure<Auth.Application.Email.StaffRegistrationOptions>(options =>
+        {
+            var domains = configuration
+                .GetSection($"{Auth.Application.Email.StaffRegistrationOptions.SectionName}:AllowedDomains")
+                .GetChildren()
+                .Select(x => x.Value)
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Select(v => v!)
+                .ToList();
+
+            if (domains.Count > 0)
+                options.AllowedDomains = domains;
+        });
 
         services.Configure<Auth.Application.Email.EmailLinkOptions>(options =>
         {
